@@ -14,15 +14,15 @@
     color-scheme: light;
 }
 [data-theme="dark"] {
-    --bg: #10200a;
-    --surface: #182c10;
-    --line: #2c4520;
-    --field: #587546;
-    --text: #e8f2e0;
-    --muted: #a3b896;
+    --bg: #1e1a29;
+    --surface: #292438;
+    --line: #3d3652;
+    --field: #7d739c;
+    --text: #edeaf5;
+    --muted: #aea6c4;
     --accent: #9bdc62;
     --danger: #ff9a8f;
-    --out: #2c4520;
+    --out: #433b5a;
     color-scheme: dark;
 }
 * { box-sizing: border-box; }
