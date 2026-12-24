@@ -49,7 +49,7 @@ class GroupsTest extends TestCase
         Livewire::test(Board::class)->call('edit', $account->id)->assertSet('group', $group->id)
             ->set('group', '')->call('update')->assertHasNoErrors();
         $this->assertNull(Account::query()->first()->groupId());
-        Livewire::test(ActivityLog::class)->assertSee('изменил счёт Счёт (in), группа Новая → без группы');
+        Livewire::test(ActivityLog::class)->assertSeeText('изменил счёт Счёт (in), группа Новая → без группы');
 
         Livewire::test(Board::class)->call('edit', $account->id)->set('group', $group->id)->call('update');
         Livewire::test(Board::class)->call('deleteGroup', $group->id)->assertSee('Счёт')->assertDontSee('scope="rowgroup"', false);
