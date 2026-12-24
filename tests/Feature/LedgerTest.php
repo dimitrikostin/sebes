@@ -31,8 +31,8 @@ class LedgerTest extends TestCase
         $logs = LogEntry::query()->count();
 
         $board = Livewire::test(Board::class)
-            ->set('costIn', '10')->assertViewHas('rows', fn ($r) => $r[0]['result'] === '2')
-            ->call('calculate')->assertViewHas('rows', fn ($r) => $r[0]['result'] === '7');
+            ->set('costIn', '10')->assertViewHas('sections', fn ($s) => $s[0]['rows'][0]['result'] === '2')
+            ->call('calculate')->assertViewHas('sections', fn ($s) => $s[0]['rows'][0]['result'] === '7');
         $this->assertSame('0', $this->ledger()->costs()['in']);
         $this->assertSame($logs, LogEntry::query()->count());
 

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Account;
+use App\Models\Group;
 use App\Models\Setting;
 use App\Security\Vault;
 use App\Support\Amount;
@@ -64,33 +65,36 @@ final class Ledger
 
     // --- изменения ---------------------------------------------------------
 
-    public function create(string $name, string $direction, string $rate): Account
+    public function create(string $name, string $direction, string $rate, ?Group $group = null): Account
     {
         $this->vault->requireOpen();
         $data = $this->validIdentity($name, $direction) + ['rate' => $this->validRate($rate, 'newRate')];
 
-        return DB::transaction(function () use ($data) {
+        return DB::transaction(function () use ($data, $group) {
             $account = new Account;
             $account->id = $account->newUniqueId();
-            $account->put([...$data, 'owner' => $this->vault->user()->id])->save();
+            $account->put([...$data, 'owner' => $this->vault->user()->id, 'group' => $group?->id])->save();
             $this->journal->write('account.created', ['accounts' => [[
-                ...$this->ref($account), 'rate' => ['to' => $data['rate']],
+                ...$this->ref($account), 'rate' => ['to' => $data['rate']], 'group' => ['to' => $group?->name()],
             ]]], [$account->id]);
 
             return $account;
         });
     }
 
-    public function edit(string $id, string $name, string $direction): void
+    public function edit(string $id, string $name, string $direction, ?Group $group = null): void
     {
-        $data = $this->validIdentity($name, $direction);
+        $data = $this->validIdentity($name, $direction) + ['group' => $group?->id];
 
-        DB::transaction(function () use ($id, $data) {
+        DB::transaction(function () use ($id, $data, $group) {
             $costs = $this->costs(lock: true);
             $account = $this->manageable($id);
             $before = [...$this->ref($account), 'result' => $account->result($costs)];
 
-            if ($before['name'] === $data['name'] && $before['direction'] === $data['direction']) {
+            // Счёт из удалённой группы — это счёт без группы.
+            $oldGroup = $account->groupId() ? Group::query()->find($account->groupId()) : null;
+
+            if ($before['name'] === $data['name'] && $before['direction'] === $data['direction'] && $oldGroup?->id === $group?->id) {
                 return;
             }
 
@@ -99,6 +103,7 @@ final class Ledger
                 ...$this->ref($account),
                 'was' => ['name' => $before['name'], 'direction' => $before['direction']],
                 'result' => ['from' => $before['result'], 'to' => $account->result($costs)],
+                'group' => $oldGroup?->id === $group?->id ? null : ['from' => $oldGroup?->name(), 'to' => $group?->name()],
             ]]], [$id]);
         });
     }

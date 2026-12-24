@@ -3,11 +3,14 @@
 namespace App\Livewire;
 
 use App\Models\Account;
+use App\Models\Group;
 use App\Security\Vault;
+use App\Services\Groups;
 use App\Services\Journal;
 use App\Services\Ledger;
 use App\Support\Amount;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -46,12 +49,26 @@ class Board extends Component
 
     public string $newRate = '';
 
+    /** Пусто, id группы или Groups::NEW */
+    public string $group = '';
+
+    public string $newGroup = '';
+
+    /** Переименование группы */
+    #[Locked]
+    public ?string $renaming = null;
+
+    public string $groupName = '';
+
     private Ledger $ledger;
 
-    public function boot(Vault $vault, Ledger $ledger): void
+    private Groups $groups;
+
+    public function boot(Vault $vault, Ledger $ledger, Groups $groups): void
     {
         $vault->requireOpen();
         $this->ledger = $ledger;
+        $this->groups = $groups;
     }
 
     public function mount(): void
@@ -121,7 +138,9 @@ class Board extends Component
     public function create(): void
     {
         $this->resetValidation();
-        $this->ledger->create($this->name, $this->direction, $this->newRate);
+        DB::transaction(fn () => $this->ledger->create(
+            $this->name, $this->direction, $this->newRate, $this->groups->choose($this->group, $this->newGroup)
+        ));
         $this->cancel();
         $this->saved('Счёт добавлен');
     }
@@ -135,13 +154,16 @@ class Board extends Component
         $this->editing = $id;
         $this->name = $account->name();
         $this->direction = $account->direction();
+        $this->group = $this->groups->visible()->firstWhere('id', $account->groupId())?->id ?? '';
     }
 
     public function update(): void
     {
         abort_if($this->editing === null, 404);
         $this->resetValidation();
-        $this->ledger->edit($this->editing, $this->name, $this->direction);
+        DB::transaction(fn () => $this->ledger->edit(
+            $this->editing, $this->name, $this->direction, $this->groups->choose($this->group, $this->newGroup)
+        ));
         $this->cancel();
         $this->saved('Счёт изменён');
     }
@@ -153,30 +175,69 @@ class Board extends Component
         $this->saved('Счёт перемещён в корзину');
     }
 
+    public function editGroup(string $id): void
+    {
+        $group = $this->groups->visible()->firstWhere('id', $id);
+        abort_unless($group && $this->groups->canManage($group), 403);
+
+        $this->cancel();
+        $this->renaming = $id;
+        $this->groupName = $group->name();
+    }
+
+    public function renameGroup(): void
+    {
+        abort_if($this->renaming === null, 404);
+        $this->resetValidation();
+        $this->groups->rename($this->renaming, $this->groupName);
+        $this->cancel();
+        $this->saved('Группа переименована');
+    }
+
+    public function deleteGroup(string $id): void
+    {
+        $this->groups->delete($id);
+        $this->cancel();
+        $this->saved('Группа удалена, счета остались');
+    }
+
     public function cancel(): void
     {
-        $this->reset('adding', 'editing', 'name', 'direction', 'newRate');
-        $this->resetValidation(['name', 'direction', 'newRate']);
+        $this->reset('adding', 'editing', 'name', 'direction', 'newRate', 'group', 'newGroup', 'renaming', 'groupName');
+        $this->resetValidation(['name', 'direction', 'newRate', 'group', 'newGroup', 'groupName']);
     }
 
     public function render(Journal $journal)
     {
-        $accounts = $this->ledger->accounts();
-        $this->sync($accounts);
+        $sections = $this->groups->sections();
+        $this->sync($sections->flatMap(fn ($s) => $s['accounts']));
 
         return view('livewire.board', [
-            'rows' => $accounts->map(fn (Account $a) => [
-                'id' => $a->id,
-                'name' => $a->name(),
-                'direction' => $a->direction(),
-                'result' => Amount::result($this->calc[$a->direction()], $this->rates[$a->id] ?? ''),
-                'dirty' => $this->rateChanged($a->id),
-                'manage' => $this->ledger->canManage($a),
+            'sections' => $sections->map(fn ($s) => [
+                'id' => $s['group']?->id,
+                'name' => $s['group']?->name() ?? 'Без группы',
+                'manage' => $s['group'] && $this->groups->canManage($s['group']),
+                'rows' => $s['accounts']->map($this->row(...)),
             ]),
+            // Пока групп нет, подписи не нужны.
+            'grouped' => $sections->contains(fn ($s) => $s['group'] !== null),
+            'groupOptions' => $sections->pluck('group')->filter()->mapWithKeys(fn (Group $g) => [$g->id => $g->name()]),
             'costsDirty' => $this->differs($this->costIn, $this->savedCosts['in']) || $this->differs($this->costOut, $this->savedCosts['out']),
             'stale' => $this->differs($this->costIn, $this->calc['in']) || $this->differs($this->costOut, $this->calc['out']),
             'showLog' => $journal->canSee(),
         ]);
+    }
+
+    private function row(Account $account): array
+    {
+        return [
+            'id' => $account->id,
+            'name' => $account->name(),
+            'direction' => $account->direction(),
+            'result' => Amount::result($this->calc[$account->direction()], $this->rates[$account->id] ?? ''),
+            'dirty' => $this->rateChanged($account->id),
+            'manage' => $this->ledger->canManage($account),
+        ];
     }
 
     /** Подтянуть чужие изменения, не трогая то, что человек ещё не сохранил. */

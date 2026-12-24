@@ -18,10 +18,10 @@
         сменил ставку, счёт {{ $list }}
         @break
     @case('account.created')
-        добавил счёт {{ $first['name'] ?? '' }} ({{ $first['direction'] ?? '' }}), ставка {{ $first['rate']['to'] ?? '' }}
+        добавил счёт {{ $first['name'] ?? '' }} ({{ $first['direction'] ?? '' }}), ставка {{ $first['rate']['to'] ?? '' }}{{ empty($first['group']['to']) ? '' : ', группа '.$first['group']['to'] }}
         @break
     @case('account.edited')
-        изменил счёт {{ $first['was']['name'] }} ({{ $first['was']['direction'] }}) → {{ $first['name'] }} ({{ $first['direction'] }})@if ($first['result']['from'] !== $first['result']['to']), результат {{ $arrow($first['result']) }}@endif
+        изменил счёт {{ $first['was']['name'] }} ({{ $first['was']['direction'] }}){{ $first['was'] === ['name' => $first['name'], 'direction' => $first['direction']] ? '' : ' → '.$first['name'].' ('.$first['direction'].')' }}@if ($first['result']['from'] !== $first['result']['to']), результат {{ $arrow($first['result']) }}@endif{{ empty($first['group']) ? '' : ', группа '.($first['group']['from'] ?? 'без группы').' → '.($first['group']['to'] ?? 'без группы') }}
         @break
     @case('account.deleted')
         переместил в корзину счёт {{ $first['name'] ?? '' }}
@@ -31,6 +31,15 @@
         @break
     @case('account.purged')
         удалил навсегда счёт {{ $first['name'] ?? '' }}
+        @break
+    @case('group.renamed')
+        переименовал группу {{ $entry['was'] }} → {{ $entry['target'] }}
+        @break
+    @case('group.deleted')
+        удалил группу {{ $entry['target'] }}
+        @break
+    @case('export')
+        выгрузил счета в PDF
         @break
     @case('user.created')
         добавил пользователя {{ $entry['target'] }}{{ $entry['admin'] ? ' (админ)' : '' }}

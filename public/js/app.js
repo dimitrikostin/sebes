@@ -53,8 +53,17 @@
         }).observe(document.body, { childList: true, subtree: true });
     });
 
+    // Скачивание файла не уводит со страницы, поэтому о несохранённом не предупреждаем.
+    let exporting = false;
+    document.addEventListener('click', (event) => {
+        if (event.target.closest('[data-export]')) {
+            exporting = true;
+            setTimeout(() => { exporting = false; }, 1000);
+        }
+    });
+
     addEventListener('beforeunload', (event) => {
-        if (document.querySelector('[data-dirty]')) event.preventDefault();
+        if (!exporting && document.querySelector('[data-dirty]')) event.preventDefault();
     });
 
     // Страница из истории браузера могла остаться после выхода.

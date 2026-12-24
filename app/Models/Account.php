@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-/** payload: name, direction (in|out), rate, owner */
+/** payload: name, direction (in|out), rate, owner, group (id или null) */
 class Account extends Model
 {
     use HasUlids, Sealed, SoftDeletes;
@@ -34,6 +34,12 @@ class Account extends Model
     public function owner(): string
     {
         return $this->data()['owner'];
+    }
+
+    public function groupId(): ?string
+    {
+        // У счетов, созданных до появления групп, этого поля нет.
+        return $this->data()['group'] ?? null;
     }
 
     /** @param array{in: string, out: string} $costs */

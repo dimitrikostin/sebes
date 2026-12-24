@@ -59,7 +59,7 @@ button:disabled { opacity: .45; cursor: default; }
 .icon .fill { fill: currentColor; stroke: none; }
 
 /* поля */
-input:not([type="checkbox"], [type="radio"]), textarea { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--field); border-radius: 6px; padding: 8px 10px; min-height: 40px; width: 100%; }
+input:not([type="checkbox"], [type="radio"]), select, textarea { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--field); border-radius: 6px; padding: 8px 10px; min-height: 40px; width: 100%; }
 [aria-invalid="true"] { border-color: var(--danger) !important; }
 input[type="checkbox"] { accent-color: var(--green); width: 18px; height: 18px; margin: 0; flex: none; }
 .num { font-variant-numeric: tabular-nums; }
@@ -97,6 +97,13 @@ legend { padding: 0 0 4px; }
 .sheet tbody th, .sheet td { padding: 10px 12px; text-align: left; font-weight: 400; vertical-align: middle; }
 .sheet tr > :first-child { padding-left: 0; }
 .sheet tr > :last-child { padding-right: 0; }
+.sheet .group th { padding: 28px 0 8px; }
+.sheet .group + tr { border-top-width: 2px; border-top-color: var(--green); }
+.sheet tbody .group { border-top: 0; }
+.sheet tbody:not(:last-child) tr:last-child { border-bottom: 0; }
+.group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.group-head h2 { font-size: 18px; margin-right: auto; overflow-wrap: anywhere; }
+.group-head .link { font-size: 14px; }
 .sheet td input.num { width: 130px; }
 .sheet tr[data-dirty] input.num { border-color: var(--green); box-shadow: 0 0 0 1px var(--green); }
 .title { font-weight: 600; overflow-wrap: anywhere; }
@@ -112,6 +119,7 @@ legend { padding: 0 0 4px; }
 .inline { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin: 20px 0; }
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; }
+.foot-side { display: flex; flex-wrap: wrap; gap: 12px; }
 .form .foot { justify-content: flex-start; margin: 0; }
 .form { display: grid; gap: 16px; max-width: 620px; }
 .picks { max-height: 260px; overflow: auto; margin: 4px 0; padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px; }
