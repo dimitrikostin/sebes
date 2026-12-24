@@ -63,29 +63,33 @@
                 @endforeach
             </tbody>
         </table>
-    @elseif (! $adding)
-        <p class="empty">Счетов пока нет. Добавьте первый.</p>
-    @endif
-
-    @if ($adding)
-        <form class="inline panel" wire:submit="create">
-            @include('partials.account-fields')
-            <div class="field">
-                <label for="newRate">Ставка</label>
-                <input id="newRate" class="num" inputmode="decimal" autocomplete="off" wire:model="newRate" @error('newRate') aria-invalid="true" @enderror>
-                @error('newRate') <p class="error">{{ $message }}</p> @enderror
-            </div>
-            <button class="button">Добавить</button>
-            <button type="button" class="link" wire:click="cancel">Отмена</button>
-        </form>
+    @else
+        <p class="empty">Счетов пока нет. Добавьте первый кнопкой «+».</p>
     @endif
 
     <div class="foot">
-        @unless ($adding)
-            <button type="button" class="button quiet" wire:click="startAdding">+ Добавить</button>
-        @endunless
+        <button type="button" class="button plus" wire:click="startAdding" title="Добавить счёт" aria-label="Добавить счёт">+</button>
         <button type="button" class="button" wire:click="saveAll">Сохранить всё</button>
     </div>
+
+    @if ($adding)
+        {{-- Открывает app.js; wire:ignore.self сохраняет окно открытым при обновлении формы --}}
+        <dialog class="modal" data-modal wire:key="add-account" wire:ignore.self wire:cancel.prevent="cancel" aria-labelledby="add-title">
+            <form class="form" wire:submit="create">
+                <h2 id="add-title">Новый счёт</h2>
+                @include('partials.account-fields')
+                <div class="field">
+                    <label for="newRate">Ставка</label>
+                    <input id="newRate" class="num" inputmode="decimal" autocomplete="off" wire:model="newRate" @error('newRate') aria-invalid="true" @enderror>
+                    @error('newRate') <p class="error">{{ $message }}</p> @enderror
+                </div>
+                <div class="foot">
+                    <button class="button">Добавить</button>
+                    <button type="button" class="link" wire:click="cancel">Отмена</button>
+                </div>
+            </form>
+        </dialog>
+    @endif
 
     @if ($showLog)
         <livewire:activity-log />

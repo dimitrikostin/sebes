@@ -113,7 +113,6 @@ legend { padding: 0 0 4px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin: 20px 0; }
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; }
 .form .foot { justify-content: flex-start; margin: 0; }
-.foot > .button:only-child { margin-left: auto; }
 .form { display: grid; gap: 16px; max-width: 620px; }
 .picks { max-height: 260px; overflow: auto; margin: 4px 0; padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px; }
 .page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
@@ -121,6 +120,13 @@ main h1:not(.page-head h1, .login h1) { margin-bottom: 20px; }
 .reveal { display: grid; gap: 8px; justify-items: start; }
 .key { display: flex; align-items: center; gap: 8px; max-width: 100%; }
 .key code { font: 15px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
+
+.plus { width: 48px; padding: 0; font-size: 26px; line-height: 1; }
+
+/* всплывающее окно */
+.modal { width: min(420px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
+.modal::backdrop { background: rgb(10 8 16 / .6); }
+.modal h2 { font-size: 20px; }
 
 /* журнал */
 .log { margin-top: 48px; font-size: 13px; line-height: 1.5; }

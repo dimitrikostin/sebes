@@ -45,6 +45,14 @@
         Livewire.on('toast', (event) => toast((Array.isArray(event) ? event[0] : event).text));
     });
 
+    // Livewire вставляет окно в страницу, а браузер открывает его модально:
+    // фокус остаётся внутри, Esc закрывает.
+    document.addEventListener('DOMContentLoaded', () => {
+        new MutationObserver(() => {
+            document.querySelectorAll('dialog[data-modal]:not([open])').forEach((dialog) => dialog.showModal());
+        }).observe(document.body, { childList: true, subtree: true });
+    });
+
     addEventListener('beforeunload', (event) => {
         if (document.querySelector('[data-dirty]')) event.preventDefault();
     });
