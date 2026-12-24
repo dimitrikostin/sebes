@@ -113,6 +113,7 @@ legend { padding: 0 0 4px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin: 20px 0; }
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; }
 .form .foot { justify-content: flex-start; margin: 0; }
+.foot > .button:only-child { margin-left: auto; }
 .form { display: grid; gap: 16px; max-width: 620px; }
 .picks { max-height: 260px; overflow: auto; margin: 4px 0; padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px; }
 .page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
